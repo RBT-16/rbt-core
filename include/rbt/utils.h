@@ -39,6 +39,14 @@
 
 #define RBT_BIT(v, bit) (((v) >> (bit)) & 1u)
 
+#ifndef RBT_ALLOC
+#	define RBT_ALLOC(size) malloc(size)
+#endif
+
+#ifndef RBT_FREE
+#	define RBT_FREE(ptr) free(ptr)
+#endif
+
 [[nodiscard]] u32 rbt_bits(u32 v, i32 hi, i32 lo);
 [[nodiscard]] u32 rbt_truncate(RBT_OperandSize size, u32 value);
 [[nodiscard]] u32 rbt_store_sized(RBT_OperandSize size, u32 data, u32 value);

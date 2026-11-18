@@ -4,74 +4,62 @@ include(FetchContent)
 FetchContent_Declare(
 	unity
 	GIT_REPOSITORY https://github.com/ThrowTheSwitch/Unity.git
-	GIT_TAG        v2.6.1
+	GIT_TAG        v2.7.0
 )
 FetchContent_MakeAvailable(unity)
 
-include("../cmake/base.cmake")
-include("../cmake/warnings.cmake")
+include("../CMakeOptions.cmake")
+include("../cmake/Base.cmake")
+include("../cmake/Common.cmake")
 
 function(add_test_executable test)
-	cmake_parse_arguments(
-		PARSE_ARGV 1 TEST
-		""
-		""
-		"SOURCES;INCLUDE_DIRS"
-	)
+	# Usage: add_test_executable(test SOURCES <files...> [INCLUDE_DIRS <dirs...>])
+	# SOURCES: required, C source files for test
+	# INCLUDE_DIRS: optional, include directories
+	set(_multi_values SOURCES INCLUDE_DIRS)
+	cmake_parse_arguments(PARSE_ARGV 1 TEST "" "" "${_multi_values}")
 
-	if(NOT TEST_SOURCES OR TEST_SOURCES STREQUAL "")
-		message(WARNING "Not sources for test target ${test}")
+	if(NOT TEST_SOURCES)
+		message(WARNING "No sources for test target ${test}")
 	endif()
 
 	add_executable(${test})
-	set_default_warnings(${test})
-	enable_tools(${test})
+	if(ENABLE_CCACHE)
+		enable_tools(${test})
+	endif()
+	if(WARNINGS_AS_ERRORS)
+		set_default_flags(${test} AS_ERRORS NOEXCEPT NORTTI)
+	else()
+		set_default_flags(${test} NOEXCEPT NORTTI)
+	endif()
+	if(ENABLE_ASAN OR ENABLE_UBSAN OR ENABLE_TSAN)
+		enable_sanitizers(${test})
+	endif()
 
 	target_compile_features(${test} PRIVATE c_std_23)
-
+	target_sources(${test} PRIVATE ${TEST_SOURCES})
 	if(TEST_INCLUDE_DIRS)
 		target_include_directories(${test} PRIVATE ${TEST_INCLUDE_DIRS})
 	endif()
-	target_include_directories(${test} PRIVATE "../src")
+	target_include_directories(${test} PRIVATE "${PROJECT_SOURCE_DIR}/src")
 
 	target_sources(${test} PRIVATE ${TEST_SOURCES})
-
-	# Enable code sanitizers
-	if(ENABLE_SANITIZERS)
-		target_compile_options(${test} PRIVATE ${ASAN_SANITIZER_FLAGS})
-		target_link_options(${test} PRIVATE ${ASAN_SANITIZER_FLAGS})
-	endif()
-
 	target_link_libraries(
 		${test}
 		PRIVATE
-			rbt-core
+			rbt::core
 			unity::framework
 	)
 
-	add_test(RBT_TESTING ${test})
+	add_test(NYTHERION_TESTING ${test})
 endfunction()
 
-add_test_executable(
-	test_ea
-	SOURCES
-		"src/cpu/test_ea.c"
-)
 
-add_test_executable(
-	test_bus
-	SOURCES
-		"src/cpu/test_bus.c"
-)
+add_test_executable(test_ea SOURCES "src/cpu/test_ea.c")
+add_test_executable(test_bus SOURCES "src/cpu/test_bus.c")
+add_test_executable(test_decode SOURCES "src/cpu/test_decode.c")
 
-add_test_executable(
-	test_decode
-	SOURCES
-		"src/cpu/test_decode.c"
-)
-
-add_test_executable(
-	test_opcodes
+add_test_executable(test_opcodes
 	SOURCES
 		"src/cpu/test_opcodes.c"
 	INCLUDE_DIRS

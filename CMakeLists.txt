@@ -1,55 +1,65 @@
-cmake_minimum_required(VERSION 3.29)
-project(
-	rbt
-	VERSION 0.1.0
-	LANGUAGES C CXX
-)
+cmake_minimum_required(VERSION 4.2)
 
-option(WARNINGS_AS_ERRORS "Treat compiler warnings as errors." ON)
-option(ENABLE_SANITIZERS "" ON)
-option(BUILD_TESTS "Build unit tests" OFF)
+include("CMakeOptions.cmake")
+include("cmake/Base.cmake")
+include("cmake/Common.cmake")
 
-include("cmake/base.cmake")
-include("cmake/warnings.cmake")
+project(rbtcore LANGUAGES C)
 
-set(RBT_LIBCORE ${PROJECT_NAME}-core)
-
-add_library(${RBT_LIBCORE} STATIC)
-set_default_warnings(${RBT_LIBCORE})
-enable_tools(${RBT_LIBCORE})
-
-# Enable code sanitizers
-if(ENABLE_SANITIZERS)
-	target_compile_options(${RBT_LIBCORE} PRIVATE ${ASAN_SANITIZER_FLAGS})
-	target_link_options(${RBT_LIBCORE} PRIVATE ${ASAN_SANITIZER_FLAGS})
+if(NOT CMAKE_C_COMPILER_ID MATCHES "GNU|Clang")
+	message(
+		FATAL_ERROR "Unknown compiler! Supported compilers are: GCC and Clang.")
 endif()
 
-target_compile_features(
-	${RBT_LIBCORE}
-	PRIVATE
-		c_std_23
-)
+add_library(${PROJECT_NAME} STATIC)
+add_library(rbt::core ALIAS ${PROJECT_NAME})
 
+if(PROJECT_IS_TOP_LEVEL)
+	if(ENABLE_CCACHE)
+		enable_tools(${PROJECT_NAME})
+	endif()
+	if(ENABLE_ASAN OR ENABLE_UBSAN OR ENABLE_TSAN)
+		enable_sanitizers(${PROJECT_NAME})
+	endif()
+
+	set_default_flags(${PROJECT_NAME} NOEXTENSIONS)
+	if(WARNINGS_AS_ERRORS)
+		set_default_flags(${PROJECT_NAME} AS_ERRORS)
+	endif()
+
+	if(BUILD_TESTS)
+		add_subdirectory("${PROJECT_SOURCE_DIR}/tests")
+	endif()
+endif()
+
+target_compile_features(${PROJECT_NAME} PRIVATE c_std_23)
+set_target_properties(${PROJECT_NAME} PROPERTIES C_EXTENSIONS OFF)
 target_sources(
-	${RBT_LIBCORE}
+	${PROJECT_NAME}
 	PRIVATE
-		"src/cpu/bus.c"
-		"src/cpu/cpu.c"
-		"src/cpu/decode.c"
-		"src/cpu/effective_address.c"
-		"src/cpu/timing.c"
-		"src/error.c"
-		"src/helpers.c"
+		"${PROJECT_SOURCE_DIR}/include/rbt/cpu/bus.h"
+		"${PROJECT_SOURCE_DIR}/include/rbt/cpu/cpu.h"
+		"${PROJECT_SOURCE_DIR}/include/rbt/cpu/types.h"
+		"${PROJECT_SOURCE_DIR}/include/rbt/basic_types.h"
+		"${PROJECT_SOURCE_DIR}/include/rbt/error_codes.h"
+		"${PROJECT_SOURCE_DIR}/include/rbt/utils.h"
+		"${PROJECT_SOURCE_DIR}/src/cpu/bus.c"
+		"${PROJECT_SOURCE_DIR}/src/cpu/bus_internal.h"
+		"${PROJECT_SOURCE_DIR}/src/cpu/cpu.c"
+		"${PROJECT_SOURCE_DIR}/src/cpu/cpu_execute.inc"
+		"${PROJECT_SOURCE_DIR}/src/cpu/cpu_internal.h"
+		"${PROJECT_SOURCE_DIR}/src/cpu/decode.c"
+		"${PROJECT_SOURCE_DIR}/src/cpu/decode.h"
+		"${PROJECT_SOURCE_DIR}/src/cpu/effective_address.c"
+		"${PROJECT_SOURCE_DIR}/src/cpu/effective_address.h"
+		"${PROJECT_SOURCE_DIR}/src/cpu/timing.c"
+		"${PROJECT_SOURCE_DIR}/src/cpu/timing.h"
+		"${PROJECT_SOURCE_DIR}/src/error.c"
+		"${PROJECT_SOURCE_DIR}/src/error.h"
+		"${PROJECT_SOURCE_DIR}/src/utils.c"
 )
-
 target_include_directories(
-	${RBT_LIBCORE}
-	PUBLIC
-		"${CMAKE_SOURCE_DIR}/include"
-	PRIVATE
-		"${CMAKE_SOURCE_DIR}/src"
+	${PROJECT_NAME}
+	PUBLIC "${PROJECT_SOURCE_DIR}/include"
+	PRIVATE "${PROJECT_SOURCE_DIR}/src"
 )
-
-if(BUILD_TESTS)
-	add_subdirectory("${CMAKE_SOURCE_DIR}/tests")
-endif()
