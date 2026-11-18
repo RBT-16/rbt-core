@@ -30,7 +30,7 @@
 #include "rbt/cpu/bus.h"
 #include "rbt/cpu/types.h"
 #include "rbt/error_codes.h"
-#include "rbt/helpers.h"
+#include "rbt/utils.h"
 
 #include <assert.h>
 #include <stdint.h>
