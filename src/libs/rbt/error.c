@@ -21,7 +21,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 // OR OTHER DEALINGS IN THE SOFTWARE.
 
-#include "error.h"
+#include "rbt/error.h"
 
 #include "rbt/basic_types.h"
 #include "rbt/error_codes.h"

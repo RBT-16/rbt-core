@@ -23,9 +23,9 @@
 
 #pragma once
 
-#include "cpu/cpu_internal.h"
-#include "cpu/effective_address.h"
-#include "error.h"
+#include "rbt/cpu/cpu_internal.h"
+#include "rbt/cpu/effective_address.h"
+#include "rbt/error.h"
 #include "rbt/basic_types.h"
 #include "rbt/cpu/types.h"
 #include "rbt/error_codes.h"

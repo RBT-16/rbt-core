@@ -21,8 +21,8 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 // OR OTHER DEALINGS IN THE SOFTWARE.
 
-#include "cpu/bus_internal.h"
-#include "cpu/decode.h"
+#include "rbt/cpu/bus_internal.h"
+#include "rbt/cpu/decode.h"
 #include "opcodes.h"
 #include "rbt/basic_types.h"
 #include "rbt/cpu/bus.h"
@@ -172,7 +172,7 @@ static void test_opcodes(void) {
 		RBT_Instruction instr;
 		RBT_ErrorCode err = _decode_instruction(_bus, pc, &instr);
 
-		if ((pc - _BUS_ROM_ADDR) >= opcodes_data_size)
+		if ((pc - _BUS_ROM_ADDR) >= (u32)opcodes_data_size)
 			break;
 
 		pc += instr.len;
