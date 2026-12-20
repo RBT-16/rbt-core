@@ -172,7 +172,7 @@ static void test_opcodes(void) {
 		RBT_Instruction instr;
 		RBT_ErrorCode err = _decode_instruction(_bus, pc, &instr);
 
-		if ((pc - _BUS_ROM_ADDR) >= opcodes_data_size)
+		if ((pc - _BUS_ROM_ADDR) >= (u32)opcodes_data_size)
 			break;
 
 		pc += instr.len;
