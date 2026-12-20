@@ -21,8 +21,8 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 // OR OTHER DEALINGS IN THE SOFTWARE.
 
-#include "cpu/bus_internal.h"
-#include "cpu/decode.h"
+#include "rbt/cpu/bus_internal.h"
+#include "rbt/cpu/decode.h"
 #include "rbt/basic_types.h"
 #include "rbt/cpu/bus.h"
 #include "rbt/cpu/types.h"

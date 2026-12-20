@@ -23,7 +23,7 @@
 
 #pragma once
 
-#include "cpu/timing.h"
+#include "rbt/cpu/timing.h"
 #include "rbt/basic_types.h"
 #include "rbt/cpu/bus.h"
 #include "rbt/cpu/cpu.h"

@@ -41,7 +41,7 @@ function(add_test_executable test)
 	if(TEST_INCLUDE_DIRS)
 		target_include_directories(${test} PRIVATE ${TEST_INCLUDE_DIRS})
 	endif()
-	target_include_directories(${test} PRIVATE "${PROJECT_SOURCE_DIR}/src")
+	target_include_directories(${test} PRIVATE "${PROJECT_SOURCE_DIR}/src/libs")
 
 	target_sources(${test} PRIVATE ${TEST_SOURCES})
 	target_link_libraries(

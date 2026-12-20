@@ -23,10 +23,10 @@
 
 #include "rbt/cpu/cpu.h"
 
-#include "cpu/cpu_internal.h"
-#include "cpu/decode.h"
-#include "cpu/timing.h"
-#include "error.h"
+#include "rbt/cpu/cpu_internal.h"
+#include "rbt/cpu/decode.h"
+#include "rbt/cpu/timing.h"
+#include "rbt/error.h"
 #include "rbt/basic_types.h"
 #include "rbt/cpu/bus.h"
 #include "rbt/cpu/types.h"
@@ -37,7 +37,7 @@
 #include <string.h>
 
 // source-inline-begin
-#include "cpu/cpu_execute.inc"
+#include "rbt/cpu/cpu_execute.inc"
 // source-inline-end
 
 static RBT_ErrorCode _cpu_check_exception(RBT_Cpu *cpu) {

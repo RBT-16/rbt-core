@@ -21,7 +21,7 @@
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 // OR OTHER DEALINGS IN THE SOFTWARE.
 
-#include "cpu/timing.h"
+#include "rbt/cpu/timing.h"
 
 #include "rbt/basic_types.h"
 #include "rbt/cpu/types.h"
@@ -37,6 +37,7 @@ u16 _calculate_timing(
 	const RBT_Instruction *instr, const RBT_TimingCtx *ctx, RBT_CpuModel cpu_model
 ) {
 	assert(instr);
+	(void)instr; // Only read by assert(), which NDEBUG removes.
 	(void)ctx;
 	(void)cpu_model;
 
